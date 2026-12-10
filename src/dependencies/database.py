@@ -26,3 +26,15 @@ def get_elasticsearch_client():
                                     )
 
     return G_ES_CLIENT
+
+"""Health checks"""
+import pymongo
+from pymongo.errors import PyMongoError
+
+async def is_mongo_available(mongodb_client, timeout_s: float = 5) -> bool:
+    try:
+        with pymongo.timeout(timeout_s):
+            await mongodb_client.admin.command("ping")
+        return True
+    except PyMongoError:
+        return False

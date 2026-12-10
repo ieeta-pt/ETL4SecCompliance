@@ -2,18 +2,18 @@ import asyncio
 import logging
 import os
 import sys
-import json
-
-import pymongo
-from pymongo.errors import PyMongoError
+import time
 
 from components.extract_compoment import convert_to_markdown, extract_metadata, write_to_file
-from components.transform_compoment import parse_md, dump_cdm_instances
+from components.transform_2 import parse_md, dump_cdm_instances
 from components.load_compoment import load_cdm_instances, persist_data
 from components.indexer import index_data
 from components.validation_compoment import validate_cdm_instances, dump_validation_report
 
-from dependencies.database import get_mongo_client, get_elasticsearch_client
+from dependencies.database import get_mongo_client, get_elasticsearch_client, is_mongo_available
+from utils.cli import parse_args
+from utils.execution_times import summarize_runs, write_execution_times
+from utils.metadata import load_metadata, find_framework_metadata
 
 logger = logging.getLogger(__name__)
 
@@ -21,33 +21,17 @@ if os.name == 'nt':
     os.environ["HF_HUB_DISABLE_SYMLINKS"] = "1"
 
 
-def load_metadata() -> dict:
-    with open("metadata.json", "r", encoding="utf-8") as f:
-        metadata = json.load(f)
-
-    return metadata
-
-async def is_mongo_available(mongodb_client, timeout_s: float = 5) -> bool:
-    try:
-        with pymongo.timeout(timeout_s):
-            await mongodb_client.admin.command("ping")
-        return True
-    except PyMongoError:
-        return False
-
 async def run_pipeline(data_path: str, output_path: str) -> None:
-    pipeline_components = "all"
-    if len(sys.argv) > 1 and sys.argv[1][:2] == "--":
-        if sys.argv[1][2:] in ["all", "extract", "transform", "validate", "load", "index"]:
-            pipeline_components = sys.argv[1][2:]
-        else:
-            print("[ERROR] Unknown component argument, supported args: [--{all|extract|transform|validate|load|index}]")
-            return
+    parsed = parse_args(sys.argv[1:])
+    if parsed is None:
+        return
+    pipeline_components, runs, save_times = parsed
 
-    print("[INFO] Running " + pipeline_components + " component(s)")
+    print("[INFO] Running " + pipeline_components + " component(s), " + str(runs) + " run(s) per file")
 
     metadata = load_metadata()
-    
+    execution_times = {}
+
     for file in os.listdir(data_path):
         if file[-4:] != ".pdf":
             continue
@@ -60,76 +44,76 @@ async def run_pipeline(data_path: str, output_path: str) -> None:
         #print("file:", file + "\ninput_file:", input_file + "\nbase_name:", base_name + "\nmarkdown_file:", markdown_file + "\ncdm_file:", cdm_file)
         
         # find metadata for current file
+        match = find_framework_metadata(metadata, base_name)
         framework_metadata = None
-        for k, v in metadata.items():
-            b_framework_match = False
-            for i in range(len(v["file_props"]["keywords"])):
-                if v["file_props"]["keywords"][i].lower() not in base_name.lower():
-                    break
-                elif i == len(v["file_props"]["keywords"]) - 1:
-                    b_framework_match = True
-            if b_framework_match:
-                framework_metadata = metadata[k]
-                print("[INFO] Found framework '" + k + "' metadata for file '" + file +"'")
-                break
+        if match is not None:
+            framework_key, framework_metadata = match
+            print("[INFO] Found framework '" + framework_key + "' metadata for file '" + file +"'")
 
         if framework_metadata is None:
             print("[ERROR] No metadata found for file '" + file +"'")
             continue
 
-        """import time
-        times_arr = []
-		
-        for i in range(5):
-            start = time.time()
+        runs_times = []
+        for run in range(runs):
+            if runs > 1:
+                print("[INFO] Run " + str(run + 1) + "/" + str(runs) + " for '" + file + "'")
+
+            file_times = {}
+
+            # extract
+            if pipeline_components in ["extract", "all"]:
+                t0 = time.perf_counter()
+                text_result = convert_to_markdown(input_file, framework_metadata["file_props"])
+                doc_metadata = extract_metadata(input_file)
+                write_to_file(markdown_file, doc_metadata, text_result)
+                file_times["extract"] = time.perf_counter() - t0
+
+            # transform
+            if pipeline_components in ["transform", "all"]:
+                t0 = time.perf_counter()
+                cdm_instances = parse_md(markdown_file, framework_metadata["details"])
+                dump_cdm_instances(cdm_file, cdm_instances)
+                file_times["transform"] = time.perf_counter() - t0
+
+            # validate
+            if pipeline_components in ["validate", "all"]:
+                t0 = time.perf_counter()
+                cdm_instances = load_cdm_instances(cdm_file)
+                validation_results = validate_cdm_instances(markdown_file, cdm_instances, framework_metadata["details"])
+                validation_summary = dump_validation_report(validation_file, validation_results)
+                file_times["validate"] = time.perf_counter() - t0
+                print("[INFO] Validation summary for '" + file + "':", validation_summary)
 
             # load
             if pipeline_components in ["load", "all"]:
+                t0 = time.perf_counter()
                 mongodb_client = get_mongo_client()
 
+                if await is_mongo_available(mongodb_client):
+                    cdm_instances = load_cdm_instances(cdm_file)
+                    await persist_data(mongodb_client, framework_metadata["details"]["name"], cdm_instances)
+                    file_times["load"] = time.perf_counter() - t0
+                else:
+                    print("[ERROR] Could not connect to MongoDB, skipping load for file '" + file + "'")
+
+            # index
+            if pipeline_components in ["index", "all"]:
+                t0 = time.perf_counter()
+                es_client = get_elasticsearch_client()
                 cdm_instances = load_cdm_instances(cdm_file)
-                await persist_data(mongodb_client, framework_metadata["details"]["name"], cdm_instances)
+                index_data(es_client, cdm_instances)
+                file_times["index"] = time.perf_counter() - t0
 
-            end = time.time()
-            length = end - start
-            times_arr.append(length)
+            file_times["total"] = sum(file_times.values())
+            runs_times.append(file_times)
 
-        print("Average time:", sum(times_arr)/len(times_arr), "seconds")
-        continue"""
-        
-        # extract
-        if pipeline_components in ["extract", "all"]:
-            text_result = convert_to_markdown(input_file, framework_metadata["file_props"])
-            doc_metadata = extract_metadata(input_file)
-            write_to_file(markdown_file, doc_metadata, text_result)
+        execution_times[file] = summarize_runs(runs_times)
+        means = {k: v["mean"] for k, v in execution_times[file].items()}
+        print("[INFO] Mean execution times (s) over " + str(runs) + " run(s) for '" + file + "':", means)
 
-        # transform
-        if pipeline_components in ["transform", "all"]:
-            cdm_instances = parse_md(markdown_file, framework_metadata["details"])
-            dump_cdm_instances(cdm_file, cdm_instances)
-
-        # validate
-        if pipeline_components in ["validate", "all"]:
-            cdm_instances = load_cdm_instances(cdm_file)
-            validation_results = validate_cdm_instances(markdown_file, cdm_instances, framework_metadata["details"])
-            validation_summary = dump_validation_report(validation_file, validation_results)
-            print("[INFO] Validation summary for '" + file + "':", validation_summary)
-        
-        # load
-        if pipeline_components in ["load", "all"]:
-            mongodb_client = get_mongo_client()
-
-            if await is_mongo_available(mongodb_client):
-                cdm_instances = load_cdm_instances(cdm_file)
-                await persist_data(mongodb_client, framework_metadata["details"]["name"], cdm_instances)
-            else:
-                print("[ERROR] Could not connect to MongoDB, skipping load for file '" + file + "'")
-
-        # index
-        if pipeline_components in ["index", "all"]:
-            es_client = get_elasticsearch_client()
-            cdm_instances = load_cdm_instances(cdm_file)
-            index_data(es_client, cdm_instances)
+    if save_times:
+        write_execution_times(output_path, pipeline_components, runs, execution_times)
 
 
 
