@@ -1,6 +1,7 @@
 import re
 import html
 import json
+import os
 import logging
 
 from enum import Enum
@@ -11,7 +12,6 @@ from tqdm import tqdm
 
 from dependencies.llm import build_llm, build_structured_llm
 from schemas.control import ControlModel
-from components.transform_compoment import G_FRAMEWORKS_SEQUENCE_STATE_CONDITIONS
 
 logger = logging.getLogger(__name__)
 
@@ -130,7 +130,7 @@ def locate_control_spans(source_lines: List[str], controls_list: List[ControlMod
     appearing before the real heading are not mistaken for it. The search starts at the first
     `doc_start_controls` match outside the table of contents. A span ends where the next located
     control starts; the last one ends at the first `doc_end_controls` match after it (or at the end of the text).
-    Both conditions are the transform step line predicates (see G_FRAMEWORKS_SEQUENCE_STATE_CONDITIONS).
+    Both conditions are the transform step line predicates (see UTIL_get_doc_bounds).
     """
     norm_lines = [UTIL_norm_line(line) if UTIL_is_heading_candidate(line) else '' for line in source_lines]
 
@@ -219,8 +219,11 @@ def check_slug_fields(control: ControlModel, controls_by_slug: Dict[str, Control
 
 def UTIL_get_doc_bounds(framework_details: dict) -> Tuple[Optional[Callable[[str], Any]], Optional[Callable[[str], Any]]]:
     """Returns the same controls section start/end conditions the transform step used for this framework."""
-    conditions = G_FRAMEWORKS_SEQUENCE_STATE_CONDITIONS.get(framework_details.get("name"), {})
-    return conditions.get("doc_start_controls"), conditions.get("doc_end_controls")
+    def _predicate(pattern: Optional[str]) -> Optional[Callable[[str], Any]]:
+        # same matching as transform_2.parse_md
+        return (lambda line: re.match(pattern, line, re.IGNORECASE)) if pattern else None
+
+    return _predicate(framework_details.get("doc_start_controls")), _predicate(framework_details.get("doc_end_controls"))
 
 
 def validate_cdm_instances(md_path: str, cdm_instances: Dict, framework_details: Optional[dict] = None,
@@ -298,6 +301,7 @@ def summarize_validation(results: List[ControlValidationResult]) -> Dict:
 
 
 def dump_validation_report(file_path: str, results: List[ControlValidationResult]) -> Dict:
+    os.makedirs(os.path.dirname(file_path) or ".", exist_ok=True)
     summary = summarize_validation(results)
     with open(file_path, "w", encoding="utf-8") as f:
         json.dump({

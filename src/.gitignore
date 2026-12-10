@@ -223,12 +223,18 @@ __marimo__/
 # Ignore any other files or directories that are not relevant to the project or that contain sensitive information
 data/*
 !data/.gitkeep
+!data/NIST.CSWP.29.pdf
+!data/NIST.SP.800-53r5.pdf
 
 data-output/01-markdown/*
 !data-output/01-markdown/.gitkeep
+!data-output/01-markdown/NIST.CSWP.29.md
+!data-output/01-markdown/NIST.SP.800-53r5.md
 
 data-output/02-cdm-instances/*
 !data-output/02-cdm-instances/.gitkeep
+!data-output/02-cdm-instances/NIST.CSWP.29.json
+!data-output/02-cdm-instances/NIST.SP.800-53r5.json
 
 data-output/03-validation/*
 !data-output/03-validation/.gitkeep

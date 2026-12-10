@@ -1,5 +1,6 @@
 import re
 import json
+import os
 
 from uuid import uuid4
 from typing import Dict
@@ -401,6 +402,7 @@ def parse_md(md_path: str, framework_details: dict) -> Dict:
 
 
 def dump_cdm_instances(file_path: str, cdm_instances: Dict) -> None:
+    os.makedirs(os.path.dirname(file_path) or ".", exist_ok=True)
     with open(file_path, "w", encoding="utf-8") as f:
         json.dump({
             "catalog": cdm_instances["catalog"].model_dump(),
