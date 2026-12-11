@@ -1,0 +1,38 @@
+{
+  "custom": {
+    "deterministic_all": true,
+    "runs": 5,
+    "time_s": 131.00592286009342,
+    "s_per_page": 0.15995839177056584,
+    "word_recall": 0.9872983458455935,
+    "word_precision": 0.9898479800499744,
+    "bigram_recall": 0.9563403480954507,
+    "shingle8_recall": 0.8593795009781695,
+    "title_line_recall": 0.9817880794701986,
+    "title_contig_recall": 0.9933774834437086
+  },
+  "pymupdf4llm": {
+    "deterministic_all": true,
+    "runs": 5,
+    "time_s": 604.2621913317591,
+    "s_per_page": 0.7378048734209514,
+    "word_recall": 0.9889775842345089,
+    "word_precision": 0.9520014599136594,
+    "bigram_recall": 0.9311735339245673,
+    "shingle8_recall": 0.7387988171204614,
+    "title_line_recall": 0.4966887417218543,
+    "title_contig_recall": 0.9768211920529801
+  },
+  "docling": {
+    "deterministic_all": true,
+    "runs": 5,
+    "time_s": 184.30016395673155,
+    "s_per_page": 0.22503072522189443,
+    "word_recall": 0.9935490126158266,
+    "word_precision": 0.9806333044522817,
+    "bigram_recall": 0.9630057757058893,
+    "shingle8_recall": 0.8624815142022674,
+    "title_line_recall": 0.9817880794701986,
+    "title_contig_recall": 0.9933774834437086
+  }
+}
