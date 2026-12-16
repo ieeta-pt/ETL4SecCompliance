@@ -49,12 +49,12 @@ def UTIL_string_append(dest, source):
     
     end_punctuation = "!.:;?"
     if (
-        ((source and source[0].islower()) or (dest and dest[-1] != '\n' and dest[-1] not in end_punctuation)) and
-        dest.split('\n')[-1].isupper() == source.isupper() and
-        not UTIL_is_list_item_start(source) and not (source and source[0] == '-' and dest.endswith("; and")) and
-        UTIL_is_phrase_continuity(dest, source) and
-        source and not (source[0] == '|' and source[-1] == "|") # check if incoming line is a table row
-        ):
+            ((source and source[0].islower()) or (dest and dest[-1] != '\n' and dest[-1] not in end_punctuation)) and
+            dest.split('\n')[-1].isupper() == source.isupper() and
+            not UTIL_is_list_item_start(source) and not (source and source[0] == '-' and dest.endswith("; and")) and
+            UTIL_is_phrase_continuity(dest, source) and
+            source and not (source[0] == '|' and source[-1] == "|")  # check if incoming line is a table row
+    ):
         if dest and dest[-1] != ' ':
             dest += ' '
     else:
@@ -117,74 +117,33 @@ class ControlStates(Enum):
     ATTRIBUTES = 7
 
 
-# TODO: Move to own file?
 G_FRAMEWORKS_SEQUENCE_STATE_CONDITIONS = {
-    "iso27001": {
-        "doc_start_controls": lambda line: re.match(r"4\s+Context of the organization$", line),
-        "doc_end_controls": lambda line: re.match(r"Annex A(?:\s\(normative\))?\s*$", line),
-
-        "new_control": lambda line: re.match(r"(?!.*[()])\d+(:?\.\d+)*[a-zA-Z\s,\-]+$", line) and not line.islower(),
-        
-        "control_description": lambda line: { "val": re.match(r"(?!.*[()])\d+(:?\.\d+)*[a-zA-Z\s,\-]+$", line) and not line.islower(), "skip_line": True },
-        "control_purpose": lambda line: { "val": False, "skip_line": True },
-        "control_guidance": lambda line: { "val": False, "skip_line": True },
-        "control_other_information": lambda line: { "val": False, "skip_line": True },
-        "control_means_of_verification": lambda line: { "val": False, "skip_line": True },
-        "control_attributes": lambda line: { "val": False, "skip_line": True },
-
-        #control construct function
-        "construct_control": lambda line: (
-            (cur_ref_code := re.search(r"\d+(:?\.\d+)*", line)),
-            (cur_title := line[cur_ref_code.end() + 1:]),
-            (cur_slug := cur_ref_code.group(0) + "-" + '-'.join(cur_title.lower().split()))
-        )
-    },
-    "iso27002": {
-        "doc_start_controls": lambda line: re.match(r"5\s+Organizational controls$", line),
-        "doc_end_controls": lambda line: re.match(r"Annex A(?:\s\(informative\))?\s*$", line),
-
-        "new_control": lambda line: re.match(r"(?!.*[()])\d+(:?\.\d+)*[a-zA-Z\s,\-]+$", line) and not line.islower(),
-
-        "control_description": lambda line: { "val": re.match(r"Control$", line), "skip_line": True },
-        "control_purpose": lambda line: { "val": re.match(r"Purpose$", line), "skip_line": True },
-        "control_guidance": lambda line: { "val": re.match(r"Guidance$", line), "skip_line": True },
-        "control_other_information": lambda line: { "val": re.match(r"Other information$", line), "skip_line": True },
-        "control_means_of_verification": lambda line: { "val": re.match(r"Means of verification$", line), "skip_line": True },
-        "control_attributes": lambda line: { "val": re.match(r"(?!.*[()])\d+(:?\.\d+)*[a-zA-Z\s,\-]+$", line), "skip_line": True },
-
-        #control construct function
-        "construct_control": lambda line: (
-            (cur_ref_code := re.search(r"\d+(:?\.\d+)*", line)),
-            (cur_title := line[cur_ref_code.end() + 1:]),
-            (cur_slug := cur_ref_code.group(0) + "-" + '-'.join(cur_title.lower().split()))
-        )
-    },
-    "iso27005": {
-        "doc_start_controls": lambda line: re.match(r"5\s+Information security risk management$", line),
-        "doc_end_controls": lambda line: re.match(r"Annex A(?:\s\(informative\))?\s*$", line),
-
+    "standard": {
         "new_control": lambda line: re.match(r"(?!.*[()])\d+(:?\.\d+)*[a-zA-Z\s,\-:/\d]+$", line) and not line.islower(),
-        
-        "control_description": lambda line: { "val": re.match(r"(?!.*[()])\d+(:?\.\d+)*[a-zA-Z\s,\-:/\d]+$", line) and not line.islower(), "skip_line": True },
-        "control_purpose": lambda line: { "val": False, "skip_line": True },
-        "control_guidance": lambda line: { "val": re.match(r"Implementation guidance:?$", line), "skip_line": True },
-        "control_other_information": lambda line: { "val": False, "skip_line": True },
-        "control_means_of_verification": lambda line: { "val": False, "skip_line": True },
-        "control_attributes": lambda line: { "val": False, "skip_line": True },
 
-        #control construct function
+         "control_description": lambda line: {
+            "val": re.match(r"^#*\s*control\s*$", line, re.IGNORECASE)
+                or (re.match(r"(?!.*[()])\d+(:?\.\d+)*[a-zA-Z\s,\-:/\d]+$", line) and not line.islower()),
+            "skip_line": True
+        },
+        "control_purpose": lambda line: {"val": re.match(r"^#*\s*purpose\s*$", line, re.IGNORECASE), "skip_line": True},
+        # "Guidance" (ISO 27002) or "Implementation guidance:" (ISO 27005)
+        "control_guidance": lambda line: {"val": re.match(r"^#*\s*(?:implementation\s+)?guidance\s*:?\s*$", line, re.IGNORECASE), "skip_line": True},
+        "control_other_information": lambda line: {"val": re.match(r"^#*\s*other information\s*$", line, re.IGNORECASE),"skip_line": True},
+        "control_means_of_verification": lambda line: {"val": re.match(r"^#*\s*means of verification\s*$", line, re.IGNORECASE), "skip_line": True},
+        "control_attributes": lambda line: {"val": bool(re.search(r"\|.+\|", line)), "skip_line": False},
+
+        # control construct function
         "construct_control": lambda line: (
             (cur_ref_code := re.search(r"\d+(:?\.\d+)*", line)),
             (cur_title := line[cur_ref_code.end() + 1:]),
             (cur_slug := cur_ref_code.group(0) + "-" + '-'.join(cur_title.lower().split()))
         )
     },
-    "nistcsf": {
-        "doc_start_controls": lambda line: re.match(r"GOVERN \(GV\):", line),
-        "doc_end_controls": lambda line: re.match(r"Appendix B. CSF Tiers\s*$", line),
 
+    "framework-nistcsf": {
         "new_control": lambda line: re.search(r"[A-Z][A-Za-z ,]+\([A-Za-z]{2}(\.[A-Z]{2})?\)", line) or re.search(r"[A-Z]{2}\.[A-Z]{2}(-[0-9]{2})?", line),
-        
+
         "control_description": lambda line: { "val": re.search(r"[A-Z][A-Za-z ,]+\([A-Za-z]{2}(\.[A-Z]{2})?\)", line) or re.search(r"[A-Z]{2}\.[A-Z]{2}(-[0-9]{2})?", line), "skip_line": False },
         "control_purpose": lambda line: { "val": False, "skip_line": True },
         "control_guidance": lambda line: { "val": False, "skip_line": True },
@@ -205,42 +164,48 @@ G_FRAMEWORKS_SEQUENCE_STATE_CONDITIONS = {
             (cur_slug := cur_ref_code.group(0).lower())
         )
     },
-    "nistsp800-53r5": {
-        "doc_start_controls": lambda line: line.lower().strip() == "3.1   ACCESS CONTROL".lower().strip(),
-        "doc_end_controls": lambda line: line.startswith("REFERENCES"),
+    "framework": {
+        "new_control": lambda line: re.match(r"^[A-Z0-9]+[\.\-][0-9]+\s(?!.*[a-z]).+$", line) or re.match(
+            r"^\(\d+\)\s+(?!.*[a-z]).+$", line),
 
-        "new_control": lambda line: re.match(r"^[A-Z0-9]+[\.\-][0-9]+\s(?!.*[a-z]).+$", line) or re.match(r"^\(\d+\)\s+(?!.*[a-z]).+$", line),
-        
-        "control_description": lambda line: { "val": re.search(r"Control:", line) or re.match(r"^[A-Z0-9]+[\.\-][0-9]+\s(?!.*[a-z]).+$", line) or re.match(r"^\(\d+\)\s+(?!.*[a-z]).+$", line), "skip_line": False },
-        "control_purpose": lambda line: { "val": False, "skip_line": True },
-        "control_guidance": lambda line: { "val": False, "skip_line": True },
-        "control_other_information": lambda line: { "val": False, "skip_line": True },
-        "control_means_of_verification": lambda line: { "val": False, "skip_line": True },
-        "control_attributes": lambda line: { "val": False, "skip_line": True },
+        "control_description": lambda line: {
+            "val": re.search(r"Control:", line) or re.match(r"^[A-Z0-9]+[\.\-][0-9]+\s(?!.*[a-z]).+$",
+                                                            line) or re.match(r"^\(\d+\)\s+(?!.*[a-z]).+$", line),
+            "skip_line": False},
+        "control_purpose": lambda line: {"val": False, "skip_line": True},
+        "control_guidance": lambda line: {"val": False, "skip_line": True},
+        "control_other_information": lambda line: {"val": False, "skip_line": True},
+        "control_means_of_verification": lambda line: {"val": False, "skip_line": True},
+        "control_attributes": lambda line: {"val": False, "skip_line": True},
 
-        #control construct function
+        # control construct function
         "construct_control": lambda line: (
             (cur_ref_code := re.search(r"[A-Z0-9]+(:?[\.\-]\d+)*", line)),
             (cur_title := line[cur_ref_code.end() + 1:].strip()),
-            (cur_slug := cur_ref_code.group(0).lower() + "-" + '-'.join(re.sub(r"[,()|]", "", re.sub(r"[-/]", " ", cur_title).lower()).split()))
+            (cur_slug := cur_ref_code.group(0).lower() + "-" + '-'.join(
+                re.sub(r"[,/()|]", "", cur_title.replace('-', ' ').lower()).split()))
         ),
 
         # optional levels regex definition in case the default delimiter count is not enough
+        # levels are 0-based: level 0 is the root (no parent), level N has its parent at level N-1
         "control_levels": {
             0: lambda line: re.match(r"^[0-9]+\.[0-9]+", line),
             1: lambda line: re.match(r"^[A-Z]+\-[0-9]+", line),
             2: lambda line: re.match(r"^[0-9]+", line)
         }
-    }
+    },
 }
 
 
 # state machine parser function
 def parse_md(md_path: str, framework_details: dict) -> Dict:
-    global G_FRAMEWORKS_SEQUENCE_STATE_CONDITIONS
-    SEQUENCE_STATE_CONDITIONS = G_FRAMEWORKS_SEQUENCE_STATE_CONDITIONS[framework_details["name"]]
-    global G_BASE_CONTROL_DELIMITER_COUNT
+    global G_FRAMEWORKS_SEQUENCE_STATE_CONDITIONS, G_BASE_CONTROL_DELIMITER_COUNT
+    # reset per document: the base level is derived from each document's first control
     G_BASE_CONTROL_DELIMITER_COUNT = None
+    seq_key = f'{framework_details["type"]}-{framework_details["name"]}'
+    SEQUENCE_STATE_CONDITIONS = G_FRAMEWORKS_SEQUENCE_STATE_CONDITIONS[
+        seq_key if seq_key in G_FRAMEWORKS_SEQUENCE_STATE_CONDITIONS else framework_details["type"]
+    ]
 
     control_levels = SEQUENCE_STATE_CONDITIONS["control_levels"] if "control_levels" in SEQUENCE_STATE_CONDITIONS else None
     
@@ -287,12 +252,12 @@ def parse_md(md_path: str, framework_details: dict) -> Dict:
         for line in file:
             line = line.strip()
 
-            if SEQUENCE_STATE_CONDITIONS["doc_start_controls"](line):
+            if re.match(framework_details["doc_start_controls"], line, re.IGNORECASE):
                 b_control_start = True
 
             if b_control_start:
                 # end of controls sequence, insert last filled control
-                if SEQUENCE_STATE_CONDITIONS["doc_end_controls"](line):
+                if re.match(framework_details["doc_end_controls"], line, re.IGNORECASE):
                     control_state = ControlStates.NONE
                     b_control_start = False
                     _add_cur_control()
@@ -314,14 +279,16 @@ def parse_md(md_path: str, framework_details: dict) -> Dict:
                         title=cur_title,
                         slug=cur_slug,
                         category=parent_controls[0].title if 0 in parent_controls
-                            and UTIL_get_control_lvl(ref_code, control_levels) > G_BASE_CONTROL_DELIMITER_COUNT else cur_title
+                                                             and UTIL_get_control_lvl(ref_code,
+                                                                                      control_levels) > G_BASE_CONTROL_DELIMITER_COUNT else cur_title
                     )
 
                     #print(cur_ref_code.group(0), "->", get_cur_control_lvl())
 
                 # control attributes
                 seq_state_result = None
-                if ((seq_state_result := SEQUENCE_STATE_CONDITIONS["control_attributes"](line))["val"]):
+                if control_state in (ControlStates.DESCRIPTION, ControlStates.ATTRIBUTES) and \
+                        ((seq_state_result := SEQUENCE_STATE_CONDITIONS["control_attributes"](line))["val"]):
                     control_state = ControlStates.ATTRIBUTES
                 # control description
                 elif ((seq_state_result := SEQUENCE_STATE_CONDITIONS["control_description"](line))["val"]):
