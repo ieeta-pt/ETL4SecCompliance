@@ -40,5 +40,6 @@ class Settings(BaseSettings):
     ES_BASE_URL: str = "http://localhost:9200"
     ES_USERNAME: str = ""
     ES_PASSWORD: str = ""
+    ES_INDEX_NAME: str = "controls"
 
 settings = Settings()

@@ -7,7 +7,7 @@ from core.config import settings
 
 model = SentenceTransformer("all-MiniLM-L6-v2")
 
-G_COMPLIANCE_DB_NAME = settings.DB_MONGO_NAME
+G_COMPLIANCE_INDEX_NAME = settings.ES_INDEX_NAME
 
 def pretty_response(response):
     if len(response["hits"]["hits"]) == 0:
@@ -88,7 +88,7 @@ def create_index(es_client):
 
 def refresh_index(es_client):
     # refresh elastic search index
-    es_client.indices.refresh(index=G_COMPLIANCE_INDEX_NAME, ignore=[404])
+    es_client.options(ignore_status=404).indices.refresh(index=G_COMPLIANCE_INDEX_NAME)
 
 def get_index_mapping(es_client):
     # gets the types of each field of the documents for the given index 
@@ -107,13 +107,13 @@ def insert_document(es_client, control: Dict, catalog: Dict):
 
 def update_document(es_client, control: Dict):
     # update a document, certain fields may be omitted to remain untouched at the index (an index insert operation with a document missing fields removes such fields)
-    return es_client.update(index="test-index", id=control["slug"], document=control)
+    return es_client.update(index=G_COMPLIANCE_INDEX_NAME, id=control["slug"], document=control)
 
 def empty_index(es_client):
     es_client.delete_by_query(index=G_COMPLIANCE_INDEX_NAME, body={ "query": { "match_all": {} } })
 
 def delete_index(es_client):
-    es_client.indices.delete(index=G_COMPLIANCE_INDEX_NAME, ignore=[404])
+    es_client.options(ignore_status=404).indices.delete(index=G_COMPLIANCE_INDEX_NAME)
 
 def search_index(es_client, max_size=10):
     return es_client.search(index=G_COMPLIANCE_INDEX_NAME, query={ "match_all": {} }, size=max_size)

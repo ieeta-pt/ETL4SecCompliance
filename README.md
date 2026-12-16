@@ -19,12 +19,17 @@ Compliance decisions depend on the exact wording of each requirement, so an extr
 ## Pipeline
 
 ```
- PDF ──► extract ──► transform ──► validate ──► load ──► index
-          │           │             │            │         │
-          ▼           ▼             ▼            ▼         ▼
-       01-markdown  02-cdm-      03-validation  MongoDB  Elasticsearch
-       (.md)        instances    (.json report)          (BM25 + vectors)
-                    (.json)
+ PDF ──► extract ──► 01-markdown/<name>.md
+                         │
+                         ▼
+                     transform ──► 02-cdm-instances/<name>.json
+                                       │
+                 ┌─────────────────────┼──────────────────────┐
+                 ▼                     ▼                      ▼
+             validate                load                   index
+     (+ 01-markdown as source)         │                      │
+                 ▼                     ▼                      ▼
+     03-validation/<name>.json      MongoDB        Elasticsearch (BM25 + vectors)
 ```
 
 | Step | Module | What it does |
@@ -33,23 +38,23 @@ Compliance decisions depend on the exact wording of each requirement, so an extr
 | **Transform** | `transform_compoment.py` | A deterministic, regex-driven state machine walks the Markdown between the framework's start and end markers, detects control headings and sections (description, purpose, guidance, other information), and builds the parent/child hierarchy from the reference codes. Writes `02-cdm-instances/<name>.json`. |
 | **Validate** *(optional)* | `validation_compoment.py` | Locates the source span of each control in the Markdown, checks `slug` and `parent_slug` deterministically, and asks the LLM judge (structured output, temperature 0) to look for hallucinated, missing, or misplaced content. Writes per-control verdicts (`pass` / `fail` / `error`) and a summary to `03-validation/<name>.json`. |
 | **Load** | `load_compoment.py` | Upserts the catalog (keyed by `metadata.name`) and its controls (keyed by `slug`) into MongoDB, so re-runs update entries instead of duplicating them. Skipped if MongoDB is unreachable. |
-| **Index** *(optional)* | `indexer.py` | Indexes the controls in Elasticsearch with an English analyzer on `title` and `description` and a 384-dimension `description_embedding` (`all-MiniLM-L6-v2`). Supports BM25, kNN, and hybrid retrieval through reciprocal rank fusion. |
+| **Index** *(optional)* | `indexer.py` | Indexes the controls in Elasticsearch (index `ES_INDEX_NAME`, document id = `slug`) with an English analyzer on `title` and `description` and a 384-dimension `description_embedding` (`all-MiniLM-L6-v2`). The module provides BM25 (`search_document_by_description`), kNN (`test_knn_search_by_description`) and reciprocal rank fusion (`reciprocal_rank_fusion`) helpers; after indexing, `index_data` runs a sample hybrid query and prints the results. |
 
-Each step reads the previous step's output from `data-output/`, so any step can be re-run on its own.
+Each step reads its input from `data-output/`, so any step can be re-run on its own.
 
 ## Supported documents
 
-Parsers are defined per framework in `G_FRAMEWORKS_SEQUENCE_STATE_CONDITIONS` (`src/components/transform_compoment.py`).
-
-| Key | Document | Controls extracted¹ |
-|-----|----------|--------------------:|
-| `iso27001` | ISO/IEC 27001:2022 | 41 |
-| `iso27002` | ISO/IEC 27002:2022 | 97 |
-| `iso27005` | ISO/IEC 27005:2022 | 56 |
-| `nistcsf` | NIST Cybersecurity Framework 2.0 | 134 |
-| `nistsp800-53r5` | NIST SP 800-53 Rev. 5 | 1209 |
+| `metadata.json` key | Document (edition tested) | Parser | Controls extracted¹ |
+|-----|----------|--------|--------------------:|
+| `iso27001` | ISO/IEC 27001:2022 (EN ISO/IEC 27001:2023 + A1:2024) | `standard` | 41 |
+| `iso27002` | ISO/IEC 27002:2022 (EN ISO/IEC 27002:2022) | `standard` | 97 |
+| `iso27005` | ISO/IEC 27005:2022 (EN ISO/IEC 27005:2024) | `standard` | 56 |
+| `nistcsf` | NIST Cybersecurity Framework 2.0 (NIST CSWP 29) | `framework-nistcsf` | 134 |
+| `nistsp800-53r5` | NIST SP 800-53 Rev. 5 | `framework` | 1209 |
 
 ¹ Counts reported in the paper. Grouping units (ISO/IEC 27002 themes, NIST CSF functions and categories, NIST SP 800-53 families) are represented as parent controls.
+
+Parsers are defined by document *type* in `G_FRAMEWORKS_SEQUENCE_STATE_CONDITIONS` (`src/components/transform_compoment.py`): `standard` (ISO/IEC clause and control layout) and `framework` (NIST SP 800-53 style control and enhancement layout), plus `framework-nistcsf` for the CSF. The parser is chosen by looking up `<details.type>-<details.name>` first and falling back to `<details.type>`, so a new document with a known layout only needs a `metadata.json` entry, while a new layout needs a new entry in that dictionary. The part of the document that holds the controls is delimited per document by `doc_start_controls` and `doc_end_controls` in `metadata.json`.
 
 > **Licensed documents.** ISO/IEC standards are copyrighted and are **not** included in this repository. Obtain them from ISO or your national standards body and place them in `src/data/`. The Markdown, CDM, and validation files derived from licensed documents should not be redistributed either.
 
@@ -68,8 +73,9 @@ cd ../src
 uv sync
 
 # 3. Configure the application
-cp .env.example .env          # credentials must match docker/.env
-#    then create metadata.json (see below) and put the PDFs in src/data/
+cp .env.example .env                    # credentials must match docker/.env
+cp metadata.example.json metadata.json  # NIST settings; add ISO/IEC entries yourself (see below)
+#    and put the PDFs in src/data/ (the two NIST PDFs are already there)
 
 # 4. Pull the judge model (only needed for --validate)
 ollama pull qwen3.5:4b
@@ -90,11 +96,29 @@ uv run main.py
 Run from `src/`:
 
 ```bash
-uv run main.py              # run every step (same as --all)
-uv run main.py --extract    # run a single step
+uv run main.py --runs 5                 # run the whole pipeline 5 times per file (timing)
+uv run main.py --extract             # run a single step
 ```
 
-Available flags: `--all`, `--extract`, `--transform`, `--validate`, `--load`, `--index`. PDFs that do not match any entry in `metadata.json` are skipped.
+| Flag | Description |
+|------|-------------|
+| `--all`, `--extract`, `--transform`, `--validate`, `--load`, `--index` | Step to run (one per invocation; default `--all`) |
+| `--runs N` (or `--runs=N`) | Run the selected step(s) `N` times per file and report mean, std, min and max times (default 1) |
+| `--no-times` | Do not write the timing report |
+
+Every PDF in `src/data/` is processed; PDFs that do not match any entry in `metadata.json` are skipped. Unless `--no-times` is given, execution times are written to `data-output/05-execution-times/execution_times_<step>_<N>runs_<timestamp>.json`. The extract step also writes the redacted copy of each PDF to `src/data/redacted/`.
+
+### Extraction-tool benchmark
+
+`src/benchmarks/tool_benchmark/` compares the custom extractor with [pymupdf4llm](https://github.com/pymupdf/pymupdf4llm) and [Docling](https://github.com/docling-project/docling) on the same redacted PDFs. Each conversion runs in a fresh process, and interrupted runs resume where they stopped.
+
+```bash
+uv run python -m benchmarks.tool_benchmark.run_benchmark --runs 5                       # all tools
+uv run python -m benchmarks.tool_benchmark.run_benchmark --runs 5 --tools custom docling
+uv run python -m benchmarks.tool_benchmark.evaluate                                     # score the outputs
+```
+
+Outputs and timings go to `data-output/06-tool-benchmark/`.
 
 ## Configuration
 
@@ -112,10 +136,11 @@ Available flags: `--all`, `--extract`, `--transform`, `--validate`, `--load`, `-
 | `DB_MONGO_CONTROL_COLLECTION` | `controls` | Collection for controls |
 | `ES_BASE_URL` | `http://localhost:9200` | Elasticsearch URL |
 | `ES_USERNAME` / `ES_PASSWORD` | — | Elasticsearch credentials |
+| `ES_INDEX_NAME` | `controls` | Elasticsearch index for the controls |
 
 ### Document metadata (`src/metadata.json`)
 
-`metadata.json` tells the pipeline which framework each PDF belongs to and how to clean it. It is gitignored because redaction phrases may contain licence text. Each top-level key is a framework:
+`metadata.json` tells the pipeline which framework each PDF belongs to, how to clean it, and where its controls start and end. It is gitignored because redaction phrases may contain licence text; [`src/metadata.example.json`](src/metadata.example.json) holds the settings for the two NIST documents. Each top-level key is a document:
 
 ```json
 {
@@ -123,7 +148,9 @@ Available flags: `--all`, `--extract`, `--transform`, `--validate`, `--load`, `-
     "details": {
       "type": "standard",
       "name": "iso27002",
-      "publisher": "ISO/IEC"
+      "publisher": "ISO/IEC",
+      "doc_start_controls": "5\\s+Organizational controls",
+      "doc_end_controls": "Annex A(?:\\s\\(informative\\))?\\s*"
     },
     "file_props": {
       "keywords": ["iso", "iec", "27002"],
@@ -139,8 +166,11 @@ Available flags: `--all`, `--extract`, `--transform`, `--validate`, `--load`, `-
 
 | Field | Description |
 |-------|-------------|
-| `details.name` | Must match a parser key in `transform_compoment.py` |
-| `details.type` | `standard`, `framework`, or `directive` |
+| `details.type` | `standard`, `framework`, or `directive`; selects the parser |
+| `details.name` | Catalog name; also selects a document-specific parser when `<type>-<name>` exists (e.g. `framework-nistcsf`) |
+| `details.publisher` | Stored in the catalog metadata |
+| `details.doc_start_controls` | Regex (case-insensitive, matched at the start of a line) for the line where the controls begin, e.g. the first clause heading |
+| `details.doc_end_controls` | Regex for the line where the controls end, e.g. the first annex or the references |
 | `file_props.keywords` | A PDF matches this entry when its file name contains every keyword (case-insensitive) |
 | `file_props.redact_phrases` | Text removed from every page before extraction, such as watermarks and copyright lines |
 | `file_props.redact_margins` | Page bands removed as fractions of the page size (`top_y_end_percent`, `bottom_y_start_percent`, `left_x_end_percent`, `right_x_start_percent`), used to strip headers and footers |
@@ -176,6 +206,12 @@ The CDM is defined with Pydantic in `src/schemas/` and keeps the subset of the O
 
 See [`src/schemas/example.json`](src/schemas/example.json) for an example.
 
+### Known limitations
+
+- **NIST SP 800-53 enhancement codes.** Enhancements are stored with the number from their heading as `ref_code` (e.g. `1` for AC-2(1)) and are linked to their base control through `parent_slug`. Their slugs are therefore not always unique: the withdrawn SA-19 enhancements and the SR-11 enhancements they moved to produce the same slugs (2 collisions in Rev. 5).
+- **Load and index are keyed by `slug` only.** MongoDB upserts and Elasticsearch document ids use `slug` without the catalog, so controls with the same slug, in the same or another catalog, overwrite each other.
+- **Not extracted yet:** `means_of_verifiction`, `references`, and `citers`.
+
 ## Project structure
 
 ```
@@ -202,11 +238,16 @@ compliance-etl/
     │   ├── catalog.py               # CatalogModel, MetadataModel
     │   ├── control.py               # ControlModel
     │   └── example.json
-    ├── data/                        # input PDFs (not committed)
+    ├── utils/                       # CLI parsing, metadata lookup, timing reports
+    ├── benchmarks/tool_benchmark/   # extraction-tool benchmark
+    ├── data/                        # input PDFs (only the NIST ones are committed)
     └── data-output/
         ├── 01-markdown/
         ├── 02-cdm-instances/
-        └── 03-validation/
+        ├── 03-validation/
+        ├── 05-execution-times/      # timing reports (main.py)
+        ├── 06-tool-benchmark/       # benchmark outputs and timings
+        └── 07-judge-sensitivity/    # judge recall study: seeded deviations and annotations
 ```
 
 ## Citation

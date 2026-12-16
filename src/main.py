@@ -5,7 +5,7 @@ import sys
 import time
 
 from components.extract_compoment import convert_to_markdown, extract_metadata, write_to_file
-from components.transform_2 import parse_md, dump_cdm_instances
+from components.transform_compoment import parse_md, dump_cdm_instances
 from components.load_compoment import load_cdm_instances, persist_data
 from components.indexer import index_data
 from components.validation_compoment import validate_cdm_instances, dump_validation_report

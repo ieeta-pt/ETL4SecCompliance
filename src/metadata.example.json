@@ -1,0 +1,42 @@
+{
+  "nistcsf": {
+    "details": {
+      "type": "framework",
+      "name": "nistcsf",
+      "publisher": "NIST",
+      "doc_start_controls": "GOVERN \\(GV\\):",
+      "doc_end_controls": "Appendix B. CSF Tiers\\s*$"
+    },
+    "file_props": {
+      "keywords": [
+        "nist",
+        "cswp"
+      ],
+      "redact_margins": {
+        "top_y_end_percent": 0.07,
+        "bottom_y_start_percent": 0.95
+      }
+    }
+  },
+  "nistsp800-53r5": {
+    "details": {
+      "type": "framework",
+      "name": "nistsp800-53r5",
+      "publisher": "NIST",
+      "doc_start_controls": "3\\.1\\s+ACCESS CONTROL(?!\\s*\\.)",
+      "doc_end_controls": "REFERENCES\\s*$"
+    },
+    "file_props": {
+      "keywords": [
+        "nist",
+        "sp"
+      ],
+      "redact_margins": {
+        "top_y_end_percent": 0.07,
+        "bottom_y_start_percent": 0.95,
+        "left_x_end_percent": 0.07,
+        "right_x_start_percent": 0.93
+      }
+    }
+  }
+}
