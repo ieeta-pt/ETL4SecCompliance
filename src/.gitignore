@@ -245,12 +245,12 @@ data-output/06-tool-benchmark/*
 data-output/07-judge-sensitivity/*
 data-output/07-judge-sensitivity/validation-results/*
 !data-output/07-judge-sensitivity/judge_recall_annotation.csv
-!data-output/07-judge-sensitivity/validation-results/Nist.CSWP.29.json
-!data-output/07-judge-sensitivity/validation-results/Nist.SP.800-53r5.json
+!data-output/07-judge-sensitivity/validation-results/NIST.CSWP.29.json
+!data-output/07-judge-sensitivity/validation-results/NIST.SP.800-53r5.json
 
 data-output/07-judge-sensitivity/cdm-instances-deviations/*
 !data-output/07-judge-sensitivity/cdm-instances-deviations/deviations.txt
-!data-output/07-judge-sensitivity/cdm-instances-deviations/Nist.CSWP.29.json
-!data-output/07-judge-sensitivity/cdm-instances-deviations/Nist.SP.800-53r5.json
+!data-output/07-judge-sensitivity/cdm-instances-deviations/NIST.CSWP.29.json
+!data-output/07-judge-sensitivity/cdm-instances-deviations/NIST.SP.800-53r5.json
 
 *metadata.json
