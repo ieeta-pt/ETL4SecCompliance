@@ -1,0 +1,49 @@
+{
+  "catalog": {
+    "uuid": "f1789da9-c142-4ebb-af7f-861056a1f488",
+    "metadata": {
+      "type": "framework",
+      "name": "nistsp800-53r5",
+      "version": null,
+      "language": "en",
+      "published": null,
+      "last_modified": null,
+      "publisher": "NIST",
+      "description": ""
+    }
+  },
+  "controls_list": [
+    {
+      "catalog_uuid": "f1789da9-c142-4ebb-af7f-861056a1f488",
+      "ref_code": "IA-2",
+      "title": "IDENTIFICATION AND AUTHENTICATION (ORGANIZATIONAL USERS)",
+      "slug": "ia-2-identification-and-authentication-organizational-users",
+      "parent_slug": "3.7-identification-and-authentication",
+      "category": "IDENTIFICATION AND AUTHENTICATIONS",
+      "description": "Uniquely identify and authenticate organizational users and associate that unique identification with processes acting on behalf of those users.\nDiscussion: Organizations can satisfy the identification and authentication requirements by complying with the requirements in [HSPD 12]. Organizational users include employees or individuals who organizations consider to have an equivalent status to employees (e.g., contractors and guest researchers). Unique identification and authentication of users applies to all accesses other than those that are explicitly identified in AC-14 and that occur through the authorized use of group authenticators without individual authentication. Since processes execute on behalf of groups and roles, organizations may require unique identification of individuals in group accounts or for detailed accountability of individual activity.\nOrganizations employ passwords, physical authenticators, or biometrics to authenticate user identities or, in the case of multi-factor authentication, some combination thereof. Access to organizational systems is defined as either local access or network access. Local access is any access to organizational systems by users or processes acting on behalf of users, where access is obtained through direct connections without the use of networks. Network access is access to organizational systems by users (or processes acting on behalf of users) where access is obtained through network connections (i.e., nonlocal accesses). Remote access is a type of network access that involves communication through external networks. Internal networks include local area networks and wide area networks.\nThe use of encrypted virtual private networks for network connections between organization-controlled endpoints and non-organization-controlled endpoints may be treated as internal networks with respect to protecting the confidentiality and integrity of information traversing the network. Identification and authentication requirements for non-organizational users are described in IA-8.\nControl Enhancements:",
+      "purpose": "",
+      "guidance": "",
+      "other_information": "",
+      "means_of_verifiction": [],
+      "attributes": [],
+      "references": [],
+      "citers": []
+    },
+    {
+      "catalog_uuid": "f1789da9-c142-4ebb-af7f-861056a1f488",
+      "ref_code": "SI-1",
+      "title": "POLICY AND PROCEDURES",
+      "slug": "si-1-policy-and-procedures",
+      "parent_slug": "3.19-system-and-information-integrity",
+      "category": "SYSTEM AND INFORMATION INTEGRITY",
+      "description": "a. Develop, document, and disseminate to [Assignment: organization-defined personnel or roles]:\n1. [Selection (one or more): Organization-level; Mission/business process-level; System-level] system and information integrity policy that:\n(b) Is consistent with applicable laws, executive orders, directives, regulations, policies, standards, and guidelines; and\n2. Procedures to facilitate the implementation of the system and information integrity policy and the associated system and information integrity controls;\nb. Designate an [Assignment: organization-defined official] to manage the development, documentation, and dissemination of the system and information integrity policy and procedures; and\nc. Review and update the current system and information integrity:\n1. Policy [Assignment: organization-defined frequency] and following [Assignment: organization-defined events]; and\n2. Procedures [Assignment: organization-defined frequency] and following [Assignment: organization-defined events].\nDiscussion: System and information integrity policy and procedures address the controls in the SI family that are implemented within systems and organizations. The risk management strategy is an important factor in establishing such policies and procedures. Policies and procedures contribute to security and privacy assurance. Therefore, it is important that security and privacy programs collaborate on the development of system and information integrity policy and procedures. Security and privacy program policies and procedures at the organization level are preferable, in general, and may obviate the need for mission- or system-specific policies and procedures. The policy can be included as part of the general security and privacy policy or be represented by multiple policies that reflect the complex nature of organizations. Procedures can be established for security and privacy programs, for mission or business processes, and for systems, if needed. Procedures describe how the policies or controls are implemented and can be directed at the individual or role that is the object of the procedure. Procedures can be documented in system security and privacy plans or in one or more separate documents. Events that may precipitate an update to system and information integrity policy and procedures include assessment or audit findings, security incidents or breaches, or changes in applicable laws, executive orders, directives, regulations, policies, standards, and guidelines. Simply restating controls does not constitute an organizational policy or procedure.\nRelated Controls: PM-9, PS-8, SA-8, SI-12.\nControl Enhancements: None.",
+      "purpose": "References: [OMB A-130], [SP 800-12], [SP 800-100].",
+      "guidance": "",
+      "other_information": "",
+      "means_of_verifiction": [],
+      "attributes": [],
+      "references": [],
+      "citers": []
+    }
+  ]
+}

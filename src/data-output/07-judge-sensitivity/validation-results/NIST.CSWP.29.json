@@ -1,0 +1,35 @@
+{
+  "summary": {
+    "total_controls": 2,
+    "judged": 2,
+    "passed": 1,
+    "failed": 1,
+    "errors": 0,
+    "not_found_in_source": 0,
+    "pass_rate": 0.5
+  },
+  "results": [
+    {
+      "catalog_uuid": "695dc9cd-d4f6-47d0-bfa2-b2f99cf5d6d8",
+      "ref_code": "ID.AM-08",
+      "slug": "id.am-08",
+      "source_line": 335,
+      "verdict": "pass",
+      "issues": [],
+      "justification": "The structured control is a faithful and complete representation of the source text. The 'ref_code' (ID.AM-08) and 'title' (ID.AM-08) correctly identify the control. The 'description' field accurately captures the main statement of the control, omitting only the trailing hyphen which is a formatting artifact. The 'category' is correctly inferred as 'IDENTIFY' based on the section header in the source text. No hallucinated content, missing information, or misplaced text is present. The empty fields for purpose, guidance, etc., are correct as the source text does not provide separate sections for them."
+    },
+    {
+      "catalog_uuid": "695dc9cd-d4f6-47d0-bfa2-b2f99cf5d6d8",
+      "ref_code": "PR.IR-04",
+      "slug": "pr.ir-04",
+      "source_line": 416,
+      "verdict": "fail",
+      "issues": [
+        "Misplaced content: The text 'Adequate resource capacity to ensure availability is maintained' (the control title) is stored in the 'guidance' field instead of the 'description' field.",
+        "Missing content: The actual guidance text ('Possible cybersecurity attacks and compromises are found and analyzed...') is missing from the structured fields.",
+        "Incorrect category: The source text places the control under the 'RECOVER (RC)' section, but the structured output incorrectly sets the category to 'PROTECT'."
+      ],
+      "justification": "The structured control is incorrect because it misclassifies the control's category. The source text explicitly labels the control as 'PR.IR-04' and places it under the 'RECOVER (RC)' section (specifically under 'Incident Recovery Plan Execution'). However, the structured output assigns the category 'PROTECT'. Additionally, the 'guidance' field in the structured output contains the text 'Adequate resource capacity to ensure availability is maintained', which is the title/description of the control itself, not implementation guidance. The actual guidance section in the source text ('Possible cybersecurity attacks...') is missing from the structured fields. This constitutes a misplaced title/description into the guidance field and a hallucinated/incorrect category."
+    }
+  ]
+}

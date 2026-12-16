@@ -242,7 +242,6 @@ data-output/03-validation/*
 data-output/06-tool-benchmark/*
 !data-output/06-tool-benchmark/.gitkeep
 
-data-output/07-judge-sensitivity/*
 data-output/07-judge-sensitivity/validation-results/*
 !data-output/07-judge-sensitivity/judge_recall_annotation.csv
 !data-output/07-judge-sensitivity/validation-results/NIST.CSWP.29.json

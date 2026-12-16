@@ -1,0 +1,31 @@
+{
+  "summary": {
+    "total_controls": 2,
+    "judged": 2,
+    "passed": 2,
+    "failed": 0,
+    "errors": 0,
+    "not_found_in_source": 0,
+    "pass_rate": 1.0
+  },
+  "results": [
+    {
+      "catalog_uuid": "f1789da9-c142-4ebb-af7f-861056a1f488",
+      "ref_code": "IA-2",
+      "slug": "ia-2-identification-and-authentication-organizational-users",
+      "source_line": 3967,
+      "verdict": "pass",
+      "issues": [],
+      "justification": "The structured control is a faithful and complete representation of the source text. The 'description' field correctly captures the main control statement and the subsequent 'Discussion' paragraphs associated with the primary IA-2 control. The text ends exactly where the source text ends (after 'Institute of Electrical and Electroni'), preserving the truncation. The 'Control Enhancements' section in the source text is correctly omitted from the structured fields because the schema does not include a field to store a list of sub-controls or enhancements, and the instructions state to judge only the fields present in the structured control. No hallucinations, missing content, or misplaced content were found within the provided fields."
+    },
+    {
+      "catalog_uuid": "f1789da9-c142-4ebb-af7f-861056a1f488",
+      "ref_code": "SI-1",
+      "slug": "si-1-policy-and-procedures",
+      "source_line": 9577,
+      "verdict": "pass",
+      "issues": [],
+      "justification": "The structured control is a faithful and complete representation of the source text for the SI-1 control. The 'description' field correctly captures the control requirements, the 'Discussion' section, 'Related Controls', and 'Control Enhancements' as they appear in the source text. The 'purpose' field correctly identifies the references listed at the end of the source text. The extraction accurately reflects the content without hallucination, missing information, or misplaced text. The truncation of the source text at the end of the 'SI-3' section does not affect the completeness of the extracted SI-1 control."
+    }
+  ]
+}

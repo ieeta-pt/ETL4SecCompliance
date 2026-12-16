@@ -1,0 +1,49 @@
+{
+  "catalog": {
+    "uuid": "695dc9cd-d4f6-47d0-bfa2-b2f99cf5d6d8",
+    "metadata": {
+      "type": "framework",
+      "name": "nistcsf",
+      "version": null,
+      "language": "en",
+      "published": null,
+      "last_modified": null,
+      "publisher": "NIST",
+      "description": ""
+    }
+  },
+  "controls_list": [
+    {
+      "catalog_uuid": "695dc9cd-d4f6-47d0-bfa2-b2f99cf5d6d8",
+      "ref_code": "ID.AM-08",
+      "title": "ID.AM-08",
+      "slug": "id.am-08",
+      "parent_slug": "id.am-asset-management",
+      "category": "IDENTIFY",
+      "description": "Systems, software, services, and data are managed throughout their life cycles",
+      "purpose": "",
+      "guidance": "",
+      "other_information": "",
+      "means_of_verifiction": [],
+      "attributes": [],
+      "references": [],
+      "citers": []
+    },
+    {
+      "catalog_uuid": "695dc9cd-d4f6-47d0-bfa2-b2f99cf5d6d8",
+      "ref_code": "PR.IR-04",
+      "title": "PR.IR-04",
+      "slug": "pr.ir-04",
+      "parent_slug": "pr.ir-technology-infrastructure-resilience",
+      "category": "PROTECT",
+      "description": "",
+      "purpose": "",
+      "guidance": "Adequate resource capacity to ensure availability is maintained",
+      "other_information": "",
+      "means_of_verifiction": [],
+      "attributes": [],
+      "references": [],
+      "citers": []
+    }
+  ]
+}
