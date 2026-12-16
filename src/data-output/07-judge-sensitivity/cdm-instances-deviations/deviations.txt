@@ -1,0 +1,109 @@
+i.s.eniso-iec27001-2023-a1-2024-v2.01.json
+
+[
+	{
+		"catalog_uuid": "b32e7d93-b8e8-4187-a9c7-3974c42bfbdc",
+		"slug": "6.1.2-information-security-risk-assessment",
+		"deviations": [
+			"Changed 'The organization shall define...' text in the 'description' to 'The organization shall not define'",
+			"Removed point d) from the 'description'",
+			"Moved the text 'The organization shall retain documented information about the information security risk assessment process.' from the 'description' to the 'purpose' key"
+	  ],
+	},
+	{
+		"catalog_uuid": "b32e7d93-b8e8-4187-a9c7-3974c42bfbdc",
+		"slug": "9.1-monitoring,-measurement,-analysis-and-evaluation",
+		"deviations": [
+			"Changed 'The organization shall determine...' text in the 'description' to 'The organization shall never determine...'",
+			"Replaced point e) from the 'description' with point e) of the previous control (6.1.2-information-security-risk-assessment)",
+			"Removed point f) from the 'description' key"
+	  ],
+	}
+]
+
+
+i.s.eniso-iec27002-2022-v2.00_pdf.json
+
+[
+	{
+		"catalog_uuid": "af53ac10-bc24-4947-9c3f-49f986dc9c92",
+		"slug": "5.24-information-security-incident-management-planning-and-preparation",
+		"deviations": [
+			"Changed the 'category' from 'Organizational controls' to 'Organizational control',
+			"Changed 'The organization should plan...' text in the 'description' to 'The organization must plan...'",
+			"Removed final sentence of the 'guidance'",
+			"Deleted everything from the 'other_information' key",
+			"Removed the 'security_domains' key entry from within the 'attributes' key"
+	  ],
+	},
+	{
+		"catalog_uuid": "af53ac10-bc24-4947-9c3f-49f986dc9c92",
+		"slug": "8.2-privileged-access-rights",
+		"deviations": [
+			"Removed point k) from the 'description'",
+			"Removed last sentence of the 'other_information' key"
+	  ],
+	}
+]
+
+
+i.s.eniso-iec27005-2024-v1.00.json
+
+[
+	{
+		"catalog_uuid": "74da9196-68bd-4be6-bd95-2db99a0f0872",
+		"slug": "6.4.3.2-consequence-criteria",
+		"deviations": [
+			"Removed EXAMPLE 2 from the 'description' key",
+			"Moved all the 'description' text from 'This can also lead to non-compliance with...' onward to the 'purpose' key"
+	  ],
+	},
+	{
+		"catalog_uuid": "74da9196-68bd-4be6-bd95-2db99a0f0872",
+		"slug": "10.4.2-documented-information-about-processes",
+		"deviations": [
+			"Removed the Trigger paragraph from the 'description'",
+			"Changed '...risk assessment process should contain...' text in the 'guidance' key to '...risk assessment process should not contain...'"
+	  ],
+	}
+]
+
+NIST.CSWP.29.json
+
+[
+	{
+		"catalog_uuid": "695dc9cd-d4f6-47d0-bfa2-b2f99cf5d6d8",
+		"slug": "id.am-08",
+		"deviations": [
+			"Changed 'Systems, hardware, software, services...' text in the 'description' to 'Systems, software, services...'"
+	  ],
+	},
+	{
+		"catalog_uuid": "695dc9cd-d4f6-47d0-bfa2-b2f99cf5d6d8",
+		"slug": "pr.ir-04",
+		"deviations": [
+			"Moved the entire 'description' text to the 'guidance' key"
+	  ],
+	}
+]
+
+NIST.SP.800-53r5.json
+
+[
+	{
+		"catalog_uuid": "f1789da9-c142-4ebb-af7f-861056a1f488",
+		"slug": "ia-2-identification-and-authentication-organizational-users",
+		"deviations": [
+			"Changed the 'category' from 'IDENTIFICATION AND AUTHENTICATION' to 'IDENTIFICATION AND AUTHENTICATIONS',
+			"Removed the Related Controls part from the 'description' key"
+	  ],
+	},
+	{
+		"catalog_uuid": "f1789da9-c142-4ebb-af7f-861056a1f488",
+		"slug": "si-1-policy-and-procedures",
+		"deviations": [
+			"Removed the (a) point from the 'description' key",
+			"Moved the References part from the 'description' to the 'purpose' key"
+	  ],
+	}
+]
